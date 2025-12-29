@@ -1,6 +1,6 @@
 -- ================================================
 -- 📱 MOBILE COMPATIBLE SMART BYPASS v3.1
--- ⚡ PATTERN 1 ONLY - DIRECT ID
+-- ⚡ RANDOM PATTERNS EDITION
 -- ⚡ WORKING WITH: loadstring(game:HttpGet(""))()
 -- ================================================
 
@@ -39,9 +39,9 @@ end
 
 -- Simplified configuration for mobile
 local MOBILE_CONFIG = {
-    Version = "PATTERN_1_ONLY",
-    MaxRuntime = 60,
-    MaxRequests = 2,
+    Version = "RANDOM_v3.1",
+    MaxRuntime = 60, -- Shorter for mobile
+    MaxRequests = 2, -- Slower for mobile
     UseSimpleUI = true
 }
 
@@ -50,26 +50,51 @@ local attackActive = false
 local attackStartTime = 0
 
 -- ================================================
--- 🎯 PATTERN 1 ONLY: DIRECT ID
+-- 🎲 RANDOM PATTERN GENERATOR (المعدل)
 -- ================================================
 
--- Pattern 1: Send ID directly as number
-local function generatePattern1Payload(productId)
-    -- النمط 1 فقط: إرجاع الرقم مباشرة
-    return productId  -- إرسال: 12345 (رقم فقط)
+-- Generate RANDOM payloads each time
+local function generateRandomPayloads(productId)
+    -- النمط 1 فقط: Simple ID
+    local allPatterns = {
+        -- Pattern 1: Simple ID
+        function(id) return id end,
+    }
+    
+    -- Generate 1 payload only
+    local numPayloads = 1
+    local payloads = {}
+    
+    for i = 1, numPayloads do
+        local patternFunc = allPatterns[i]
+        if patternFunc then
+            local payload = patternFunc(productId)
+            table.insert(payloads, payload)
+        end
+    end
+    
+    print("🎲 Generated Pattern 1 only")
+    return payloads
 end
 
--- Mobile-safe request function
+-- ================================================
+-- 📱 MOBILE-OPTIMIZED FUNCTIONS
+-- ================================================
+
+-- Safe request function for mobile
 local function mobileSafeRequest(func)
     if attackActive then
+        local currentTime = os.clock()
+        -- Simple rate limiting
         task.wait(0.5 + math.random() * 0.5)
+        
         local success, result = pcall(func)
         return success and result or nil
     end
     return nil
 end
 
--- Mobile-optimized attack WITH PATTERN 1 ONLY
+-- Mobile-optimized attack WITH RANDOM PATTERNS
 local function MOBILE_BYPASS_ATTACK(productId)
     if attackActive then
         return {"❌ Attack already running"}
@@ -91,8 +116,8 @@ local function MOBILE_BYPASS_ATTACK(productId)
         end
     end)
     
-    -- 🔄 USE ONLY PATTERN 1
-    local mobilePayload = generatePattern1Payload(productId)
+    -- 🔄 GENERATE NEW RANDOM PAYLOADS EACH TIME
+    local mobilePayloads = generateRandomPayloads(productId)
     
     -- Try to find remotes safely
     task.spawn(function()
@@ -107,32 +132,51 @@ local function MOBILE_BYPASS_ATTACK(productId)
                 end
             end
             
+            -- Shuffle remotes randomly too
+            for i = #allRemotes, 2, -1 do
+                local j = math.random(1, i)
+                allRemotes[i], allRemotes[j] = allRemotes[j], allRemotes[i]
+            end
+            
             remotesFound = #allRemotes
             
-            -- Try ALL remotes with PATTERN 1 ONLY
+            -- Try random remotes with random patterns
             for _, remote in ipairs(allRemotes) do
                 if not attackActive then break end
                 
-                local result = mobileSafeRequest(function()
-                    local success = pcall(function()
-                        -- 🔥 PATTERN 1 ONLY: Send ID directly
-                        remote:FireServer(mobilePayload)
-                    end)
-                    return success and "✅→" .. remote.Name or nil
-                })
-                
-                if result then
-                    table.insert(results, result)
+                -- Try different payloads in random order
+                local payloadsCopy = {}
+                for i, p in ipairs(mobilePayloads) do
+                    payloadsCopy[i] = p
                 end
                 
-                task.wait(0.3 + math.random() * 0.2) -- Random delay
+                -- Shuffle payloads for this remote
+                for i = #payloadsCopy, 2, -1 do
+                    local j = math.random(1, i)
+                    payloadsCopy[i], payloadsCopy[j] = payloadsCopy[j], payloadsCopy[i]
+                end
+                
+                for _, payload in ipairs(payloadsCopy) do
+                    if not attackActive then break end
+                    
+                    local result = mobileSafeRequest(function()
+                        local success = pcall(function()
+                            remote:FireServer(payload)
+                        end)
+                        return success and "🎲→" .. remote.Name or nil
+                    end)
+                    
+                    if result then
+                        table.insert(results, result)
+                        break
+                    end
+                    
+                    task.wait(0.3 + math.random() * 0.2) -- Random delay
+                end
             end
         end
         
         print("📱 Remotes scanned:", remotesFound)
-        print("🎯 Pattern 1 attempts:", remotesFound)
-        print("✅ Successes:", #results)
-        
         attackActive = false
     end)
     
@@ -171,7 +215,7 @@ local function CREATE_MOBILE_UI()
     
     -- Title
     local title = Instance.new("TextLabel")
-    title.Text = "🎯 PATTERN 1 ONLY"
+    title.Text = "🎲 PATTERN 1 ONLY"
     title.Size = UDim2.new(1, 0, 0.2, 0)
     title.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
     title.TextColor3 = Color3.new(1, 1, 1)
@@ -180,7 +224,7 @@ local function CREATE_MOBILE_UI()
     
     -- Input for ID
     local input = Instance.new("TextBox")
-    input.PlaceholderText = "Enter GamePass ID..."
+    input.PlaceholderText = "Enter ID here..."
     input.Text = ""
     input.Size = UDim2.new(0.8, 0, 0.2, 0)
     input.Position = UDim2.new(0.1, 0, 0.25, 0)
@@ -191,7 +235,7 @@ local function CREATE_MOBILE_UI()
     
     -- Start button
     local button = Instance.new("TextButton")
-    button.Text = "🎯 TEST PATTERN 1"
+    button.Text = "🎲 TEST PATTERN 1"
     button.Size = UDim2.new(0.8, 0, 0.25, 0)
     button.Position = UDim2.new(0.1, 0, 0.5, 0)
     button.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
@@ -236,28 +280,37 @@ local function CREATE_MOBILE_UI()
         
         local targetId = tonumber(input.Text)
         if not targetId then
-            status.Text = "Enter valid ID"
+            status.Text = "Enter valid number"
             task.wait(1.5)
             status.Text = "Ready"
             return
         end
         
-        button.Text = "🎯 TESTING..."
+        button.Text = "🎲 TESTING..."
         button.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
         status.Text = "Testing Pattern 1..."
         
         task.spawn(function()
+            task.wait(0.5)
+            
+            status.Text = "Pattern 1 attack started"
+            
             local results = MOBILE_BYPASS_ATTACK(targetId)
             
             if #results > 0 then
-                status.Text = "✅ " .. #results .. " success"
+                status.Text = "✅ " .. #results .. " hits"
                 status.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+                
+                -- Print results to output
+                for _, r in ipairs(results) do
+                    print("[PATTERN 1] " .. r)
+                end
             else
                 status.Text = "❌ No success"
                 status.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
             end
             
-            button.Text = "🎯 TEST PATTERN 1"
+            button.Text = "🎲 TEST PATTERN 1"
             button.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
             
             task.wait(3)
@@ -280,8 +333,8 @@ end
 -- ================================================
 
 print("\n" .. string.rep("=", 50))
-print("🎯 PATTERN 1 ONLY BYPASS LOADED")
-print("⚡ Testing: Direct ID as number only")
+print("🎲 PATTERN 1 ONLY BYPASS LOADED")
+print("⚡ Testing: Pattern 1 only")
 print("📱 Optimized for mobile")
 print(string.rep("=", 50))
 
@@ -294,14 +347,13 @@ if plr and plr.PlayerGui then
     -- Mobile notification
     task.spawn(function()
         local notify = Instance.new("TextLabel")
-        notify.Text = "🎯 Pattern 1 Only\n📤 Sends: ID as number"
-        notify.Size = UDim2.new(0.7, 0, 0.07, 0)
+        notify.Text = "🎲 Pattern 1 Only Ready"
+        notify.Size = UDim2.new(0.7, 0, 0.05, 0)
         notify.Position = UDim2.new(0.15, 0, 0.05, 0)
         notify.BackgroundColor3 = Color3.fromRGB(150, 0, 255)
         notify.TextColor3 = Color3.new(1, 1, 1)
         notify.Font = Enum.Font.GothamBold
         notify.TextSize = 12
-        notify.TextWrapped = true
         notify.Parent = plr.PlayerGui
         
         task.wait(4)
@@ -309,7 +361,7 @@ if plr and plr.PlayerGui then
     end)
 else
     print("⚠️ Could not create UI - using console mode")
-    print("Type: MOBILE_BYPASS_ATTACK(123) to test ID 123")
+    print("Type: MobileBypass(123) to test ID 123")
 end
 
 -- Export functions
@@ -321,6 +373,16 @@ _G.MobileStatus = function()
     }
 end
 
+-- Test function to see pattern
+_G.TestPattern = function(id)
+    local patterns = generateRandomPayloads(id or 123)
+    print("\n🎲 Pattern 1 for ID:", id)
+    for i, p in ipairs(patterns) do
+        print(i .. ":", p)
+    end
+    return patterns
+end
+
 print("\n✅ READY! Use on mobile with: loadstring(game:HttpGet('URL'))()")
-print("🎯 Testing ONLY: Pattern 1 - Direct ID as number")
-return "🎯 Pattern 1 Only Bypass Loaded"
+print("🎲 Only Pattern 1: function(id) return id end")
+return "🎲 Pattern 1 Only Bypass v3.1 Loaded"
